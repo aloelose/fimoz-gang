@@ -241,6 +241,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outl
 .touch-game #stage {
   --touch-key: clamp(44px, 8cqw, 58px);
   --touch-gap: clamp(4px, 1cqw, 8px);
+  --touch-half-key: calc((var(--touch-key) - var(--touch-gap)) / 2);
   --touch-safe-top: env(safe-area-inset-top, 0px);
   --touch-safe-right: env(safe-area-inset-right, 0px);
   --touch-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -286,17 +287,39 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outl
   left: 50%; top: max(2%, var(--touch-safe-top));
   transform: translateX(-50%);
   border-radius: 50%;
-  font-size: 19px;
+  width: 44px;
 }
 .touch-move, .touch-actions {
   position: absolute; bottom: max(2.7%, var(--touch-safe-bottom));
   display: grid; gap: var(--touch-gap);
   grid-auto-rows: var(--touch-key);
 }
-.touch-move { left: max(2.7%, var(--touch-safe-left)); grid-template-columns: repeat(2, var(--touch-key)); }
-.touch-actions { right: max(2.7%, var(--touch-safe-right)); grid-template-columns: repeat(3, max(49px, var(--touch-key))); }
-.touch-controls .touch-dash { grid-column: 1 / -1; justify-self: center; min-width: var(--touch-key); }
-.touch-controls small { margin-top: 2px; color: var(--teal); font-size: .85em; font-weight: 650; }
+.touch-move { left: max(2.7%, var(--touch-safe-left)); grid-template-columns: repeat(4, var(--touch-half-key)); }
+.touch-move [data-action='jump'] { grid-column: 2 / span 2; }
+.touch-move [data-action='left'] { grid-column: 1 / span 2; grid-row: 2; }
+.touch-move [data-action='right'] { grid-column: 3 / span 2; grid-row: 2; }
+.touch-actions { right: max(2.7%, var(--touch-safe-right)); grid-template-columns: repeat(6, var(--touch-half-key)); }
+.touch-actions button { grid-column: span 2; }
+.touch-actions [data-action='shoot'] { grid-column: 2 / span 2; grid-row: 2; }
+.touch-actions [data-action='attack'] { grid-column: 4 / span 2; grid-row: 2; }
+.touch-icon {
+  display: block;
+  width: clamp(33px, 6.2cqw, 43px);
+  aspect-ratio: 1;
+  background: url('touch-icons.png') no-repeat;
+  background-size: 300% 200%;
+}
+[data-action='hook'] .touch-icon { background-position: 0 0; }
+[data-action='down'] .touch-icon { background-position: 50% 0; }
+[data-action='heal'] .touch-icon { background-position: 100% 0; }
+[data-action='shoot'] .touch-icon { background-position: 0 100%; }
+[data-action='attack'] .touch-icon { background-position: 50% 100%; }
+[data-action='pause'] .touch-icon { width: 30px; background-position: 100% 100%; }
+.touch-heal-charge { display: flex; justify-content: center; gap: 3px; }
+.touch-heal-charge i { width: 4px; height: 4px; border-radius: 50%; background: #e3daca49; }
+[data-charge='1'] .touch-heal-charge i:first-child,
+[data-charge='2'] .touch-heal-charge i:nth-child(-n+2),
+[data-charge='3'] .touch-heal-charge i { background: var(--teal); }
 .touch-game #hint { left: 30%; right: 30%; bottom: max(3%, var(--touch-safe-bottom)); max-width: 40%; font-size: clamp(10px, 1.7cqw, 13px); }
 .touch-game #status { left: max(4%, var(--touch-safe-left)); top: max(4%, var(--touch-safe-top)); }
 .touch-game #bossStatus, .touch-game #skipBoss { right: max(4%, var(--touch-safe-right)); }

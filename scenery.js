@@ -151,7 +151,7 @@ function paintFootlight(x, y, injured = false) {
   ctx.restore();
 }
 function healingHint(holding) {
-  const healControl = usesTouchControls() ? '«Лечить»' : 'S';
+  const healControl = usesTouchControls() ? 'значок с сердцем' : 'S';
   if (player.hp >= maxPlayerHealth) return holding ? 'Здоровье полное' : '';
   if (player.heal) return 'Лечение · продолжай удерживать ' + healControl;
   if (player.charge >= healChargeCost) return 'Лечение готово · остановись на земле и удерживай ' + healControl;
@@ -161,9 +161,11 @@ function healingHint(holding) {
 function updateArenaHint() {
   const hint = byId('hint');
   if (usesTouchControls()) {
-    const charge = byId('touchHealCharge');
-    const value = player.charge + '/' + healChargeCost;
-    if (charge.textContent !== value) charge.textContent = value;
+    const charge = String(player.charge);
+    if (touchHealButton.dataset.charge !== charge) {
+      touchHealButton.dataset.charge = charge;
+      touchHealButton.setAttribute('aria-label', 'Лечение, заряд ' + charge + ' из ' + healChargeCost);
+    }
   }
   const holdingHeal = holdingHealInput();
   const healMessage = !gatesOpen || holdingHeal ? healingHint(holdingHeal) : '';

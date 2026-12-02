@@ -1,8 +1,11 @@
 const touchControls = document.getElementById('touchControls');
+const touchHealButton = touchControls.querySelector('[data-action="heal"]');
 const coarsePointer = matchMedia('(pointer: coarse)');
 const portraitScreen = matchMedia('(orientation: portrait)');
 const touchPointers = new Map();
+const touchDashInterval = 300;
 let touchSeen = false;
+let lastDirectionTap;
 
 function usesTouchControls() {
   return coarsePointer.matches || touchSeen;
@@ -29,6 +32,7 @@ function releaseTouchControl(pointerId) {
 
 function clearTouchControls() {
   for (const id of touchPointers.keys()) releaseTouchControl(id);
+  lastDirectionTap = undefined;
 }
 
 function tryLandscapeFullscreen() {
@@ -40,6 +44,17 @@ function tryLandscapeFullscreen() {
   }
 }
 
+function tapTouchDirection(action) {
+  const now = performance.now();
+  if (lastDirectionTap?.action === action && now - lastDirectionTap.time <= touchDashInterval) {
+    lastDirectionTap = undefined;
+    player.face = action === 'left' ? -1 : 1;
+    dash();
+  } else {
+    lastDirectionTap = { action, time: now };
+  }
+}
+
 function activateTouchAction(action) {
   switch (action) {
     case 'jump': jump(); break;
@@ -47,12 +62,6 @@ function activateTouchAction(action) {
     case 'down': strike(true); break;
     case 'shoot': shoot(); break;
     case 'hook': toggleHook(); break;
-    case 'dash': {
-      const direction = movementDirection();
-      if (direction) player.face = direction;
-      dash();
-      break;
-    }
     case 'pause': show('pause'); break;
   }
 }
@@ -61,10 +70,16 @@ touchControls.addEventListener('pointerdown', event => {
   const button = event.target.closest('button[data-action]');
   if (!button || event.button !== 0 || !acceptsCombatInput()) return;
   event.preventDefault();
+  const action = button.dataset.action;
+  const alreadyHeld = touchHeld(action);
   touchPointers.set(event.pointerId, button);
   button.classList.add('pressed');
   button.setPointerCapture(event.pointerId);
-  activateTouchAction(button.dataset.action);
+  if (action === 'left' || action === 'right') {
+    if (!alreadyHeld) tapTouchDirection(action);
+  } else {
+    activateTouchAction(action);
+  }
 });
 
 touchControls.addEventListener('click', event => {
@@ -73,7 +88,10 @@ touchControls.addEventListener('click', event => {
 });
 
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-  touchControls.addEventListener(type, event => releaseTouchControl(event.pointerId));
+  touchControls.addEventListener(type, event => {
+    if (type === 'pointercancel' && touchPointers.get(event.pointerId)?.dataset.action === lastDirectionTap?.action) lastDirectionTap = undefined;
+    releaseTouchControl(event.pointerId);
+  });
 }
 document.addEventListener('pointerdown', event => {
   if (event.pointerType !== 'touch' || touchSeen) return;
