@@ -89,11 +89,12 @@ function igorPlayerFrame(p) {
   if (p.landPose) return 14;
   return p.vx ? 5 + Math.floor(dialogueTime * 11) % 5 : igorIdleFrame();
 }
-const screens = ['intro', 'menu', 'settings', 'pause', 'exit', 'dialog', 'hud', 'ending'];
+const screens = ['intro', 'menu', 'settings', 'pause', 'exit', 'dialog', 'controlsIntro', 'hud', 'ending'];
 const keys = new Set();
 const lastTap = new Map();
 const saveKey = 'eight-friends.save.v1';
 const settingsKey = 'eight-friends.settings.v1';
+const controlsSeenKey = 'eight-friends.controls-seen.v1';
 const load = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
@@ -102,6 +103,7 @@ function store(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
 const storedSettings = load(settingsKey, {});
+let controlsSeen = load(controlsSeenKey, false) === true;
 const pref = {
   volume: Number.isFinite(storedSettings.volume) ? Math.min(100, Math.max(0, storedSettings.volume)) : 75,
   music: storedSettings.music !== false,
@@ -390,12 +392,28 @@ byId('quit').onclick = () => show('exit');
 byId('returnMenu').onclick = goMenu;
 byId('toMenu').onclick = goMenu;
 byId('resume').onclick = () => show('hud');
+const desktopGuide = byId('pause').querySelector('.controls').cloneNode(true);
+byId('controlsIntroTitle').after(desktopGuide);
+byId('startPlaying').onclick = () => {
+  if (mode !== 'controlsIntro') return;
+  controlsSeen = true;
+  store(controlsSeenKey, true);
+  startRoom(0);
+};
+function finishOpening() {
+  if (controlsSeen) {
+    startRoom(0);
+    return;
+  }
+  store(saveKey, { room: 0, controlsPending: true });
+  show('controlsIntro');
+}
 byId('newGame').onclick = () => {
   if (hasSave() && !window.confirm('Начать заново и заменить сохранение?')) return;
   unlockSound();
   tryLandscapeFullscreen();
   store(saveKey, { room: 0, opening: true });
-  dialogue(opening, 'opening', () => startRoom(0));
+  dialogue(opening, 'opening', finishOpening);
 };
 byId('continueGame').onclick = () => {
   unlockSound();
@@ -403,7 +421,8 @@ byId('continueGame').onclick = () => {
   if (!hasSave()) return;
   tryLandscapeFullscreen();
   if (save.ending && save.room === bosses.length - 1) dialogue(finale, 'finale', startCredits);
-  else if (save.opening) dialogue(opening, 'opening', () => startRoom(0));
+  else if (save.opening) dialogue(opening, 'opening', finishOpening);
+  else if (save.room === 0 && save.controlsPending) finishOpening();
   else startRoom(save.room);
 };
 function dialogue(lines, scene, done) {

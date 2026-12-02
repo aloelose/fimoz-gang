@@ -159,6 +159,26 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outl
 .controls dd { margin: 0; color: var(--teal); font-family: 'JetBrains Mono', monospace; text-align: right; }
 .pause-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pause-panel h2, .pause-panel .controls, #resume { grid-column: 1 / -1; }
+#controlsIntro { background: radial-gradient(ellipse at 50% 24%, #312238, #100c19 72%); }
+.controls-panel { width: min(91cqw, 600px); }
+.controls-panel .controls { font-size: clamp(11px, 1.65cqw, 16px); }
+.controls-panel #startPlaying { text-align: center; color: var(--teal); font-size: clamp(13px, 1.9cqw, 18px); font-weight: 750; }
+.touch-guide { display: none; }
+.touch-game .controls-panel .controls { display: none; }
+.touch-game .touch-guide {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px; margin: .25em 0 .45em;
+}
+.touch-guide div {
+  display: flex; align-items: center; gap: .55em;
+  min-height: 31px; border-bottom: 1px solid var(--edge);
+}
+.touch-guide dt {
+  display: grid; place-items: center; flex: 0 0 2.45em;
+  color: var(--teal); font-weight: 780; white-space: nowrap;
+}
+.touch-guide dd { margin: 0; color: var(--paper); font-size: clamp(11px, 2cqw, 16px); line-height: 1.15; }
+.touch-guide dt .touch-icon { width: 28px; }
 
 .bar { position: absolute; width: 100%; background: #0d0a14; }
 .top { top: 0; height: 9%; }

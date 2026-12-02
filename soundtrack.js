@@ -13,7 +13,7 @@ let musicPlayRequested = false;
 
 function soundtrackTrack() {
   if (mode === 'ending' || (mode === 'dialog' && dialogueScene === 'finale')) return endingTrack;
-  if (mode === 'dialog' && dialogueScene === 'opening') return openingTrack;
+  if (mode === 'controlsIntro' || (mode === 'dialog' && dialogueScene === 'opening')) return openingTrack;
   if (mode === 'hud' || mode === 'dialog' || mode === 'pause' || (mode === 'settings' && settingsOrigin === 'pause')) {
     return arenaTracks[room];
   }
@@ -21,7 +21,7 @@ function soundtrackTrack() {
 }
 
 function soundtrackLevel() {
-  if (mode === 'dialog') return .07;
+  if (mode === 'dialog' || mode === 'controlsIntro') return .07;
   if (mode === 'ending') return creditsRunning ? .30 : .09;
   if (mode === 'pause' || mode === 'settings') return .10;
   if (['remixTransform', 'auroraCinematic'].includes(boss.phase) || (boss.move === 'wrestlerSuper' && boss.phase === 'warn')) return .07;
