@@ -246,6 +246,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outl
   --touch-safe-right: env(safe-area-inset-right, 0px);
   --touch-safe-bottom: env(safe-area-inset-bottom, 0px);
   --touch-safe-left: env(safe-area-inset-left, 0px);
+  --touch-dock-bottom: max(8px, var(--touch-safe-bottom));
+  --touch-dock-height: calc(2 * var(--touch-key) + var(--touch-gap) + var(--touch-dock-bottom) + 8px);
 }
 @media (orientation: portrait) {
   .touch-game #stage {
@@ -259,7 +261,22 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outl
     --touch-safe-left: env(safe-area-inset-top, 0px);
   }
 }
+.touch-game #stage:not(.phase-cinematic):has(#hud:not([hidden]), #pause:not([hidden]), #settings:not([hidden])) #world:not([hidden]) {
+  /* Keep the arena floor (221/270) above the dock and trim the decorative area below it. */
+  inset: 0 auto auto 50%;
+  width: auto;
+  height: calc((100% - var(--touch-dock-height)) * 1.2);
+  transform: translateX(-50%);
+  clip-path: inset(0 0 16.6667%);
+}
 .touch-game .touch-controls { position: absolute; inset: 0; display: block; pointer-events: none; }
+.touch-controls::before {
+  content: '';
+  position: absolute; inset: auto 0 0;
+  height: var(--touch-dock-height);
+  border-top: 1px solid #78657b70;
+  background: linear-gradient(180deg, #1a1524, #100c19);
+}
 .touch-controls button {
   display: grid; place-content: center;
   min-width: 44px; min-height: 44px;
@@ -290,7 +307,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outl
   width: 44px;
 }
 .touch-move, .touch-actions {
-  position: absolute; bottom: max(2.7%, var(--touch-safe-bottom));
+  position: absolute; bottom: var(--touch-dock-bottom);
   display: grid; gap: var(--touch-gap);
   grid-auto-rows: var(--touch-key);
 }
