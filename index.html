@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Восемь друзей Фимоза</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0c0a13"><link rel="stylesheet" href="style.css?v=control-guide"><script defer src="ending.js"></script><script defer src="arena-upgrade.js"></script><script defer src="scenery.js?v=touch-icons"></script><script defer src="soundtrack.js?v=leonid-920"></script><script defer src="touch-controls.js?v=fullscreen"></script><script defer src="game.js?v=control-guide"></script></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Восемь друзей Фимоза</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0c0a13"><link rel="stylesheet" href="style.css?v=mobile-sprites"><script defer src="ending.js"></script><script defer src="sprite-assets.js"></script><script defer src="arena-upgrade.js?v=mobile-sprites"></script><script defer src="scenery.js?v=touch-icons"></script><script defer src="soundtrack.js?v=leonid-920"></script><script defer src="touch-controls.js?v=fullscreen"></script><script defer src="game.js?v=mobile-sprites"></script></head>
 <body><main id="stage">
 <video id="film" src="Megalomaniac.mp4" preload="auto" playsinline></video>
 <canvas id="world" width="1440" height="810" hidden aria-label="Игровая сцена"></canvas>
@@ -23,6 +23,12 @@
       <div><dt data-action="pause"><span class="touch-icon" aria-hidden="true"></span></dt><dd>Пауза</dd></div>
     </dl>
     <button id="startPlaying" type="button">Начать</button>
+  </div>
+</section>
+<section id="spriteLoading" class="overlay center" hidden>
+  <div class="panel">
+    <h2 role="status">Загрузка персонажей…</h2>
+    <button id="cancelSpriteLoading" type="button">В главное меню</button>
   </div>
 </section>
 <section id="hud" class="overlay" hidden><div id="status">

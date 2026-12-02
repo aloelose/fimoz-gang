@@ -4,49 +4,36 @@ const film = byId('film');
 const canvas = byId('world');
 const ctx = canvas.getContext('2d');
 ctx.scale(canvas.width / 480, canvas.height / 270);
-const igorAtlas = new Image();
-igorAtlas.src = 'igor-morozov-sprites-v2.png';
-const almasAtlas = new Image();
-almasAtlas.src = 'almas-sprites.png';
+const igorAtlas = spriteAtlas('igor-morozov-sprites-v2.png');
+const almasAtlas = spriteAtlas('almas-sprites.png');
 const almasCell = { width: 320, height: 320, feet: 305, columns: 4 };
-const zagirAtlas = new Image();
-zagirAtlas.src = 'zagir-sprites.png';
+const zagirAtlas = spriteAtlas('zagir-sprites.png');
 const zagirCell = { width: 320, height: 320, feet: 305, columns: 4 };
-const zagirWalkAtlas = new Image();
-zagirWalkAtlas.src = 'zagir-walk.png';
+const zagirWalkAtlas = spriteAtlas('zagir-walk.png', 'low');
 const zagirWalkCell = { width: 512, height: 512, feet: 486, columns: 3 };
-const danilAtlas = new Image();
-danilAtlas.src = 'danil-sprites.png';
+const danilAtlas = spriteAtlas('danil-sprites.png');
 const danilCell = { width: 336, height: 336, feet: 324, columns: 4 };
-const danilWalkAtlas = new Image();
-danilWalkAtlas.src = 'danil-walk.png';
+const danilWalkAtlas = spriteAtlas('danil-walk.png', 'low');
 const danilWalkCell = { width: 512, height: 512, feet: 486, columns: 3 };
-const artemAtlas = new Image();
-artemAtlas.src = 'artem-sprites.png';
+const artemAtlas = spriteAtlas('artem-sprites.png');
 const artemCell = { width: 336, height: 336, feet: 324, columns: 4 };
-const artemWalkAtlas = new Image();
-artemWalkAtlas.src = 'artem-walk.png';
+const artemWalkAtlas = spriteAtlas('artem-walk.png', 'low');
 const artemWalkCell = { width: 512, height: 512, feet: 486, columns: 3 };
-const denisAtlas = new Image();
-denisAtlas.src = 'denis-sprites.png';
+const denisAtlas = spriteAtlas('denis-sprites.png');
 const denisCell = { width: 336, height: 336, feet: 324, columns: 4 };
-const denisWalkAtlas = new Image();
-denisWalkAtlas.src = 'denis-walk.png';
+const denisWalkAtlas = spriteAtlas('denis-walk.png', 'low');
 const denisWalkCell = { width: 512, height: 512, feet: 486, columns: 3 };
-const muhammadAtlas = new Image();
-muhammadAtlas.src = 'muhammad-sprites.png';
+const muhammadAtlas = spriteAtlas('muhammad-sprites.png');
 const muhammadCell = { width: 336, height: 336, feet: 324, columns: 4 };
-const muhammadWalkAtlas = new Image();
-muhammadWalkAtlas.src = 'muhammad-walk.png';
+const muhammadWalkAtlas = spriteAtlas('muhammad-walk.png', 'low');
 const muhammadWalkCell = { width: 512, height: 512, feet: 486, columns: 3 };
-const leonidAtlas = new Image();
-leonidAtlas.src = 'leonid-sprites.png';
-const leonidDemonAtlas = new Image();
-leonidDemonAtlas.src = 'leonid-demon.png';
+const leonidAtlas = spriteAtlas('leonid-sprites.png');
+const leonidDemonAtlas = spriteAtlas('leonid-demon.png', 'low');
 const leonidCell = { width: 336, height: 336, feet: 324, columns: 4 };
-const leonidWalkAtlas = new Image();
-leonidWalkAtlas.src = 'leonid-walk.png';
+const leonidWalkAtlas = spriteAtlas('leonid-walk.png', 'low');
 const leonidWalkCell = { width: 512, height: 512, feet: 486, columns: 3 };
+const bossAtlases = [almasAtlas, zagirAtlas, danilAtlas, artemAtlas, denisAtlas, muhammadAtlas, leonidAtlas];
+const castAtlases = [igorAtlas, ...bossAtlases];
 const igorCell = { width: 224, height: 256, feet: 239, columns: 5 };
 const igorIdle = [0, 0, 1, 0, 2, 0, 3, 4, 0, 0];
 function drawSprite(atlas, cell, nativeHeight, frame, x, feet, height, face) {
@@ -54,13 +41,16 @@ function drawSprite(atlas, cell, nativeHeight, frame, x, feet, height, face) {
   const scale = height / nativeHeight;
   const column = frame % cell.columns;
   const row = Math.floor(frame / cell.columns);
+  const sourceScale = atlas.naturalWidth / (cell.width * cell.columns);
+  const sourceWidth = cell.width * sourceScale;
+  const sourceHeight = cell.height * sourceScale;
   ctx.save();
   ctx.translate(Math.round(x), Math.round(feet));
   ctx.scale(face, 1);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(atlas, column * cell.width, row * cell.height,
-    cell.width, cell.height, -cell.width * scale / 2,
+  ctx.drawImage(atlas, column * sourceWidth, row * sourceHeight,
+    sourceWidth, sourceHeight, -cell.width * scale / 2,
     -cell.feet * scale, cell.width * scale, cell.height * scale);
   ctx.restore();
   return true;
@@ -89,7 +79,7 @@ function igorPlayerFrame(p) {
   if (p.landPose) return 14;
   return p.vx ? 5 + Math.floor(dialogueTime * 11) % 5 : igorIdleFrame();
 }
-const screens = ['intro', 'menu', 'settings', 'pause', 'exit', 'dialog', 'controlsIntro', 'hud', 'ending'];
+const screens = ['intro', 'menu', 'settings', 'pause', 'exit', 'dialog', 'controlsIntro', 'spriteLoading', 'hud', 'ending'];
 const keys = new Set();
 const lastTap = new Map();
 const saveKey = 'eight-friends.save.v1';
@@ -391,6 +381,7 @@ byId('settings').addEventListener('click', event => {
 byId('quit').onclick = () => show('exit');
 byId('returnMenu').onclick = goMenu;
 byId('toMenu').onclick = goMenu;
+byId('cancelSpriteLoading').onclick = goMenu;
 byId('resume').onclick = () => show('hud');
 const desktopGuide = byId('pause').querySelector('.controls').cloneNode(true);
 byId('controlsIntroTitle').after(desktopGuide);
@@ -398,32 +389,55 @@ byId('startPlaying').onclick = () => {
   if (mode !== 'controlsIntro') return;
   controlsSeen = true;
   store(controlsSeenKey, true);
-  startRoom(0);
+  enterRoom(0);
 };
+let pendingSpriteScene;
+function withSceneSprites(atlases, next) {
+  if (!usesTouchControls() || atlases.every(image => image.complete)) {
+    next();
+    return;
+  }
+  const pending = Promise.all(atlases.map(waitForSprite));
+  pendingSpriteScene = pending;
+  show('spriteLoading');
+  pending.then(() => {
+    if (pendingSpriteScene === pending && mode === 'spriteLoading') next();
+  });
+}
+function enterRoom(index) {
+  const transformation = phaseDetails[index]?.atlas ?? leonidDemonAtlas;
+  withSceneSprites([igorAtlas, bossAtlases[index], transformation], () => startRoom(index));
+}
 function finishOpening() {
   if (controlsSeen) {
-    startRoom(0);
+    enterRoom(0);
     return;
   }
   store(saveKey, { room: 0, controlsPending: true });
   show('controlsIntro');
+}
+function startOpening() {
+  withSceneSprites(castAtlases, () => dialogue(opening, 'opening', finishOpening));
+}
+function startFinale() {
+  withSceneSprites(castAtlases, () => dialogue(finale, 'finale', startCredits));
 }
 byId('newGame').onclick = () => {
   if (hasSave() && !window.confirm('Начать заново и заменить сохранение?')) return;
   unlockSound();
   tryLandscapeFullscreen();
   store(saveKey, { room: 0, opening: true });
-  dialogue(opening, 'opening', finishOpening);
+  startOpening();
 };
 byId('continueGame').onclick = () => {
   unlockSound();
   const save = load(saveKey, null);
   if (!hasSave()) return;
   tryLandscapeFullscreen();
-  if (save.ending && save.room === bosses.length - 1) dialogue(finale, 'finale', startCredits);
-  else if (save.opening) dialogue(opening, 'opening', finishOpening);
+  if (save.ending && save.room === bosses.length - 1) startFinale();
+  else if (save.opening) startOpening();
   else if (save.room === 0 && save.controlsPending) finishOpening();
-  else startRoom(save.room);
+  else enterRoom(save.room);
 };
 function dialogue(lines, scene, done) {
   speech = lines;
@@ -1087,10 +1101,10 @@ function step(dt) {
     updateHud();
   }
   if (p.x > arena.width - 12 && p.y < floor && gatesOpen) {
-    if (room + 1 < bosses.length) startRoom(room + 1);
+    if (room + 1 < bosses.length) enterRoom(room + 1);
     else {
       store(saveKey, { room, ending: true });
-      dialogue(finale, 'finale', startCredits);
+      startFinale();
     }
     return;
   }
@@ -2015,7 +2029,7 @@ window.addEventListener('keydown', event => {
     return;
   }
   if (key === 'Escape' && !event.repeat) {
-    if (mode === 'exit') goMenu();
+    if (mode === 'exit' || mode === 'spriteLoading') goMenu();
     else if (acceptsCombatInput()) show('pause');
     else if (mode === 'pause') show('hud');
     else if (mode === 'settings') closeSettings();

@@ -8,9 +8,7 @@ const phaseDetails = [
   { title: 'Рыжий демон', color: '#ffc28c', lines: ['Игорь, отойди. Шов прогорел. Я больше не держу пламя.', 'Теперь кузница дышит за меня. Слышишь гудок? Это идёт Аврора.'] },
 ].map(phase => {
   if (!phase.file) return phase;
-  const atlas = new Image();
-  atlas.src = phase.file;
-  return { ...phase, atlas };
+  return { ...phase, atlas: spriteAtlas(phase.file, 'low') };
 });
 const remixLength = 6.15;
 const phaseCell = { width: 512, height: 512, feet: 480, columns: 3 };
