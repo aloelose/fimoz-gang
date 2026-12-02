@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Восемь друзей Фимоза",
+  "short_name": "Фимозгенг",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07060a",
+  "theme_color": "#0c0a13",
+  "icons": [
+    { "src": "app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "app-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

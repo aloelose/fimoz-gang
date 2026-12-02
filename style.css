@@ -344,6 +344,21 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outl
 .touch-game #pause .controls { display: none; }
 .touch-game .touch-pause-help { display: block; grid-column: 1 / -1; }
 .touch-game .panel button, .touch-game .menu nav button, .touch-game #endingAction, .touch-game #skipBoss { min-height: 44px; }
+#fullscreen {
+  position: absolute;
+  top: max(4%, var(--touch-safe-top)); right: max(4%, var(--touch-safe-right));
+  min-height: 44px; padding: 0 .9em;
+  border: 1px solid var(--edge); border-radius: 8px;
+  background: #1b1529d9; color: var(--paper);
+  font-size: clamp(11px, 1.8cqw, 16px); font-weight: 720;
+}
+#fullscreenHint {
+  position: absolute;
+  top: calc(max(4%, var(--touch-safe-top)) + 49px); right: max(4%, var(--touch-safe-right));
+  max-width: 35%; padding: .5em .7em;
+  background: #171121e8; color: var(--paper);
+  font-size: clamp(11px, 1.6cqw, 14px); text-align: right;
+}
 .touch-game #settings .settings-close { min-width: 44px; min-height: 44px; }
 .touch-game #nextLine { min-width: 44px; min-height: 44px; }
 .touch-game #subtitle { font-size: clamp(14px, 2.4cqw, 23px); }

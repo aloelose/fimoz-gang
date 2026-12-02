@@ -2,6 +2,8 @@ const touchControls = document.getElementById('touchControls');
 const touchHealButton = touchControls.querySelector('[data-action="heal"]');
 const coarsePointer = matchMedia('(pointer: coarse)');
 const portraitScreen = matchMedia('(orientation: portrait)');
+const appWindow = matchMedia('(display-mode: standalone), (display-mode: fullscreen)');
+const fullscreenButton = document.getElementById('fullscreen');
 const touchPointers = new Map();
 const touchDashInterval = 300;
 let touchSeen = false;
@@ -11,8 +13,14 @@ function usesTouchControls() {
   return coarsePointer.matches || touchSeen;
 }
 
+function isFullScreen() {
+  return Boolean(document.fullscreenElement) || appWindow.matches || navigator.standalone === true;
+}
+
 function updateTouchLayout() {
   document.body.classList.toggle('touch-game', usesTouchControls());
+  fullscreenButton.hidden = !usesTouchControls() || !document.fullscreenEnabled || isFullScreen();
+  if (fullscreenButton.hidden) document.getElementById('fullscreenHint').hidden = true;
 }
 
 function touchHeld(action) {
@@ -36,12 +44,11 @@ function clearTouchControls() {
 }
 
 function tryLandscapeFullscreen() {
-  if (!usesTouchControls() || !portraitScreen.matches || !screen.orientation?.lock) return;
-  if (document.fullscreenElement) {
-    screen.orientation.lock('landscape').catch(() => {});
-  } else if (document.fullscreenEnabled) {
-    document.documentElement.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => {});
-  }
+  if (!usesTouchControls() || !document.fullscreenEnabled || isFullScreen()) return;
+  return document.documentElement.requestFullscreen({navigationUI: 'hide'}).then(() => {
+    if (portraitScreen.matches && screen.orientation?.lock) screen.orientation.lock('landscape').catch(() => {});
+    return true;
+  }, () => false);
 }
 
 function tapTouchDirection(action) {
@@ -100,4 +107,9 @@ document.addEventListener('pointerdown', event => {
 }, {capture: true});
 coarsePointer.addEventListener('change', updateTouchLayout);
 portraitScreen.addEventListener('change', clearTouchControls);
+appWindow.addEventListener('change', updateTouchLayout);
+document.addEventListener('fullscreenchange', updateTouchLayout);
+fullscreenButton.addEventListener('click', async () => {
+  if (await tryLandscapeFullscreen() === false) document.getElementById('fullscreenHint').hidden = false;
+});
 updateTouchLayout();
