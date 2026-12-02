@@ -2,7 +2,7 @@ const openingTrack = 'opg-romantic.mp3';
 const endingTrack = 'room-920.mp3';
 const arenaTracks = [
   'brat.mp3', 'Неизвестен - в ржавой броне.mp3', 'kill-lazat-part-1.mp3',
-  'opg-romantic.mp3', 'brat.mp3', 'goat-simulator.mp3', 'kill-lazat-part-2.mp3',
+  'opg-romantic.mp3', 'brat.mp3', 'goat-simulator.mp3', 'room-920.mp3',
 ];
 const gameMusic = new Audio();
 gameMusic.loop = true;
